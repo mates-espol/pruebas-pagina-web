@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club MatEs — Propuesta 05: Pizarra Topológica Glassmorphism</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #202632;
+      --navy-deep: #141923;
+      --coral: #F3456B;
+      --cream: #F5E2D1;
+      --white: #FFFFFF;
+      --glass-bg: rgba(32, 38, 50, 0.56);
+      --glass-border: rgba(245, 226, 209, 0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--navy-deep);
+      color: var(--cream);
+      line-height: 1.6;
+      min-block-size: 100dvh;
+      overflow-x: clip;
+      position: relative;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: 2px;
+    }
+
+    /* Ambient topological backdrop inspired directly by plantilla_historias_ig.svg */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb-1 {
+      position: absolute;
+      top: -120px;
+      right: -80px;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 69, 107, 0.34), transparent 68%);
+      filter: blur(20px);
+    }
+
+    .orb-2 {
+      position: absolute;
+      bottom: -140px;
+      left: -100px;
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 226, 209, 0.16), transparent 68%);
+      filter: blur(24px);
+    }
+
+    .wireframe-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      opacity: 0.28;
+    }
+
+    .chalk-formula {
+      position: absolute;
+      font-family: 'Caveat', cursive;
+      color: rgba(243, 69, 107, 0.22);
+      font-size: 1.8rem;
+      user-select: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 5.5rem;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Fallback when backdrop-filter is unavailable */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .glass { background: rgba(32, 38, 50, 0.94); }
+    }
+
+    /* Navbar (modern-web-guidance: navbar) */
+    .nav {
+      padding: 0.7rem 1.2rem;
+      margin-bottom: 2rem;
+      border-radius: 999px;
+    }
+
+    .nav.is-measuring * { transition: none !important; }
+
+    .nav .header-inner {
+      display: flex;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .nav-brand img {
+      display: block;
+      inline-size: 36px;
+      block-size: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+    }
+
+    .menu-button {
+      anchor-name: --menu-button;
+      background: rgba(243, 69, 107, 0.2);
+      color: var(--white);
+      border: 1px solid rgba(243, 69, 107, 0.5);
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .site-menu {
+      list-style: none;
+      margin: 0;
+      padding: 0.9rem;
+      position: fixed;
+      inset: auto;
+      inset-block-start: 4.8rem;
+      inset-block-start: anchor(--menu-button bottom);
+      inset-inline-end: 1.25rem;
+      inline-size: min(80dvw, 17rem);
+      max-inline-size: calc(100dvw - 2rem);
+      max-block-size: calc(100dvh - 6rem);
+      overflow: auto;
+      background: rgba(20, 25, 35, 0.92);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: grid;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    @supports not selector(:popover-open) {
+      .site-menu[popover]:not(.\:popover-open) { display: none; }
+    }
+
+    .nav.is-wide .menu-button { display: none; }
+    .nav.is-wide .site-menu {
+      position: static;
+      display: flex;
+      align-items: safe center;
+      gap: 1.5rem;
+      inline-size: auto;
+      max-inline-size: none;
+      max-block-size: none;
+      overflow: visible;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+
+    .site-menu a:not(.btn-glow) {
+      color: rgba(245, 226, 209, 0.86);
+      text-decoration: none;
+    }
+
+    .site-menu a:not(.btn-glow):hover { color: var(--white); }
+
+    .btn-glow {
+      background: linear-gradient(135deg, var(--coral), #FD486F);
+      color: var(--white);
+      text-decoration: none;
+      padding: 0.6rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      box-shadow: 0 8px 24px rgba(243, 69, 107, 0.35);
+      transition: transform 0.18s;
+    }
+
+    .btn-glow:hover { transform: translateY(-2px); }
+
+    /* Hero */
+    .hero {
+      padding: 3rem 2.5rem;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 2.5rem;
+      align-items: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--coral);
+      background: rgba(243, 69, 107, 0.14);
+      border: 1px solid rgba(243, 69, 107, 0.35);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.9rem, 1.1rem + 2.6vw, 3.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--white);
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--coral), var(--cream));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      margin: 0 0 1.75rem;
+      color: rgba(245, 226, 209, 0.82);
+      font-size: 1.02rem;
+    }
+
+    .hero-visual {
+      background: rgba(245, 226, 209, 0.06);
+      border: 1px solid rgba(245, 226, 209, 0.16);
+      border-radius: 20px;
+      padding: 1.75rem;
+      text-align: center;
+    }
+
+    .hero-visual img {
+      display: block;
+      inline-size: 100%;
+      max-inline-size: 240px;
+      block-size: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 16px;
+      background: var(--cream);
+      padding: 1rem;
+      margin: 0 auto 1rem;
+    }
+
+    .chalk-note {
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      color: var(--coral);
+      margin: 0;
+    }
+
+    /* 3 Glass feature cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .f-card {
+      padding: 1.65rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .f-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(243, 69, 107, 0.5);
+    }
+
+    .f-symbol {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      color: var(--coral);
+      margin-bottom: 0.75rem;
+    }
+
+    .f-card h3 {
+      margin: 0 0 0.5rem;
+      color: var(--white);
+      font-size: 1.15rem;
+    }
+
+    .f-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: rgba(245, 226, 209, 0.78);
+    }
+
+    /* Bottom split */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .panel {
+      padding: 1.75rem;
+    }
+
+    .panel h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.35rem;
+      color: var(--white);
+    }
+
+    .session-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.8rem 1rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(245, 226, 209, 0.1);
+      margin-bottom: 0.7rem;
+    }
+
+    .session-pill strong { color: var(--white); display: block; font-size: 0.92rem; }
+    .session-pill small { color: rgba(245, 226, 209, 0.68); font-size: 0.8rem; }
+    .session-pill span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--coral);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Switcher */
+    .switcher {
+      position: fixed;
+      inset-block-end: 1rem;
+      inset-inline-end: 1rem;
+      z-index: 50;
+      background: rgba(20, 25, 35, 0.88);
+      backdrop-filter: blur(12px);
+      color: var(--cream);
+      padding: 0.45rem 0.6rem;
+      border-radius: 999px;
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      align-items: safe center;
+      gap: 0.3rem;
+      max-inline-size: calc(100dvw - 2rem);
+      border: 1px solid rgba(245,226,209,0.2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+    }
+
+    .switcher a {
+      color: rgba(245,226,209,0.82);
+      text-decoration: none;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .switcher a:hover { color: var(--white); background: rgba(255,255,255,0.1); }
+    .switcher a[aria-current="page"] {
+      background: var(--coral);
+      color: var(--white);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      .switcher a[aria-current="page"] { border: 2px solid Highlight; }
+    }
+
+    @media (max-width: 880px) {
+      .hero, .grid-3, .bottom-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="orb-1"></div>
+    <div class="orb-2"></div>
+    <svg class="wireframe-top" viewBox="0 0 1200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 30 Q 300 120 600 45 T 1200 90 M0 75 Q 320 165 620 85 T 1200 140 M0 120 Q 340 205 640 125 T 1200 185" stroke="#F3456B" stroke-width="1.4"/>
+      <path d="M120 0 Q 170 110 90 220 M320 0 Q 360 110 300 220 M540 0 Q 590 110 530 220 M780 0 Q 820 110 770 220 M1020 0 Q 1060 110 1000 220" stroke="#F3456B" stroke-width="1" opacity="0.6"/>
+    </svg>
+    <span class="chalk-formula" style="top: 18%; left: 4%; transform: rotate(-6deg);">G / ker(φ) ≅ Im(φ)</span>
+    <span class="chalk-formula" style="top: 52%; right: 3%; transform: rotate(5deg);">∮_C f(z) dz = 0</span>
+    <span class="chalk-formula" style="bottom: 14%; left: 6%; transform: rotate(-4deg);">Ex ungue leonem</span>
+  </div>
+
+  <div class="wrap">
+    <header class="glass nav site-header">
+      <div class="header-inner">
+        <a class="nav-brand" href="../index.html">
+          <img src="../contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20RRSS%20(2).png" alt="Club MatEs" />
+          <span>Club MatEs</span>
+        </a>
+        <nav aria-label="Navegación principal">
+          <button class="menu-button" type="button" popovertarget="glass-menu" popovertargetaction="toggle" aria-controls="glass-menu">
+            Menú
+          </button>
+          <ul id="glass-menu" class="site-menu" popover="auto">
+            <li><a href="#areas">Áreas</a></li>
+            <li><a href="#sesiones">Sesiones</a></li>
+            <li><a href="#comunidad">Comunidad</a></li>
+            <li><a class="btn-glow" href="#comunidad">Unirse al Club</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <section class="glass hero">
+      <div>
+        <span class="eyebrow">✦ Inspirado en nuestra pizarra oficial</span>
+        <h1>Explora el universo de las <span>matemáticas puras</span> en comunidad.</h1>
+        <p>
+          Un espacio universitario donde estudiantes de distintas carreras comparten seminarios,
+          preparan competencias olímpicas y disfrutan la elegancia de cada demostración.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem;">
+          <a href="#sesiones" class="btn-glow">Próximos encuentros →</a>
+          <a href="#areas" style="color:var(--cream); text-decoration:none; padding:0.6rem 1.1rem; border-radius:999px; border:1px solid var(--glass-border); font-weight:600; font-size:0.86rem;">Ver áreas de estudio</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img src="../contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20(3).png" alt="Logo Club MατΣs" />
+        <p class="chalk-note">«Aus dem Paradies, das Cantor uns geschaffen…»</p>
+      </div>
+    </section>
+
+    <section id="areas" class="grid-3">
+      <article class="glass f-card">
+        <div class="f-symbol">G / N ≅ Im(φ)</div>
+        <h3>Álgebra &amp; Estructuras</h3>
+        <p>Grupos, anillos, teoría de Galois y sesiones prácticas de demostración paso a paso.</p>
+      </article>
+      <article class="glass f-card">
+        <div class="f-symbol">∮ f(z) dz = 0</div>
+        <h3>Análisis &amp; Topología</h3>
+        <p>Espacios métricos, lema de Urysohn, teorema de Green y belleza en el plano complejo.</p>
+      </article>
+      <article class="glass f-card">
+        <div class="f-symbol">∀ A : ∅ ∉ A ⇒ ∃ f</div>
+        <h3>Fundamentos &amp; Olimpiada</h3>
+        <p>Teoría de conjuntos, principio del buen orden, combinatoria y retos tipo Putnam.</p>
+      </article>
+    </section>
+
+    <section id="sesiones" class="bottom-grid">
+      <div class="glass panel">
+        <h2>Próximas Sesiones Abiertas</h2>
+        <div class="session-pill">
+          <div><strong>Paradojas del Infinito y Axioma de Elección</strong><small>Coloquio abierto · Auditorio B</small></div>
+          <span>JUE 14 · 18:00</span>
+        </div>
+        <div class="session-pill">
+          <div><strong>Taller de Invariantes &amp; Combinatoria</strong><small>Entrenamiento Putnam · Sala 304</small></div>
+          <span>VIE 15 · 16:00</span>
+        </div>
+        <div class="session-pill">
+          <div><strong>Lectura: Apología de un Matemático (Hardy)</strong><small>Café y debate · Biblioteca Central</small></div>
+          <span>JUE 21 · 18:00</span>
+        </div>
+      </div>
+
+      <div id="comunidad" class="glass panel" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <h2>Únete a la comunidad MatEs</h2>
+          <p style="margin:0 0 1rem; color:rgba(245,226,209,0.8); font-size:0.94rem;">
+            Recibe el Problema de la Semana, accede a nuestro archivo colaborativo en LaTeX y entérate
+            de las noches de juegos matemáticos y coloquios del semestre.
+          </p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+          <a href="mailto:contacto@clubmates.edu" class="btn-glow">Inscribirme ahora</a>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--coral);">@club.mates · 100% gratuito</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="switcher" aria-label="Cambiar de propuesta">
+    <a href="../index.html">Índice</a>
+    <a href="01-editorial.html">01 Editorial</a>
+    <a href="02-bento.html">02 Bento</a>
+    <a href="03-neobrutalism.html">03 Brutal</a>
+    <a href="04-swiss.html">04 Swiss</a>
+    <a href="05-glassmorphism.html" aria-current="page">05 Glass</a>
+  </nav>
+  <script type="module" src="mwg-enhancements.js"></script>
+</body>
+</html>

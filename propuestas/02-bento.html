@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club MatEs — Propuesta 02: Bento Grid Modular</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #141821;
+      --surface: #202632;
+      --surface-hi: #272F3E;
+      --coral: #F3456B;
+      --coral-soft: rgba(243, 69, 107, 0.14);
+      --cream: #F5E2D1;
+      --white: #FFFFFF;
+      --border: rgba(245, 226, 209, 0.11);
+      --radius: 22px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--cream);
+      line-height: 1.5;
+      min-block-size: 100dvh;
+      overflow-x: clip;
+    }
+
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 5.5rem;
+    }
+
+    /* Compact top bar (modern-web-guidance: navbar) */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.55rem 0.75rem 0.55rem 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .topbar.is-measuring * { transition: none !important; }
+
+    .topbar .header-inner {
+      display: flex;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .topbar .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .topbar-brand img {
+      display: block;
+      inline-size: 34px;
+      block-size: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+    }
+
+    .menu-button {
+      anchor-name: --menu-button;
+      background: var(--coral);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .site-menu {
+      list-style: none;
+      margin: 0;
+      padding: 0.9rem;
+      position: fixed;
+      inset: auto;
+      inset-block-start: 4.5rem;
+      inset-block-start: anchor(--menu-button bottom);
+      inset-inline-end: 1.25rem;
+      inline-size: min(80dvw, 17rem);
+      max-inline-size: calc(100dvw - 2rem);
+      max-block-size: calc(100dvh - 6rem);
+      overflow: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: grid;
+      gap: 0.7rem;
+      font-size: 0.88rem;
+    }
+
+    @supports not selector(:popover-open) {
+      .site-menu[popover]:not(.\:popover-open) { display: none; }
+    }
+
+    .topbar.is-wide .menu-button { display: none; }
+    .topbar.is-wide .site-menu {
+      position: static;
+      display: flex;
+      align-items: safe center;
+      gap: 1.25rem;
+      inline-size: auto;
+      max-inline-size: none;
+      max-block-size: none;
+      overflow: visible;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .site-menu a:not(.pill-cta) {
+      color: rgba(245, 226, 209, 0.82);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .site-menu a:not(.pill-cta):hover { color: var(--white); }
+
+    .pill-cta {
+      background: var(--coral);
+      color: var(--white);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .pill-cta:hover { background: #FD486F; transform: scale(1.03); }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1rem;
+    }
+
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .tile:hover {
+      border-color: rgba(243, 69, 107, 0.45);
+    }
+
+    .span-8 { grid-column: span 8; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+    .span-3 { grid-column: span 3; }
+    .span-12 { grid-column: span 12; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      align-self: flex-start;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      margin-bottom: 0.9rem;
+    }
+
+    /* Hero tile */
+    .tile-hero {
+      min-height: 310px;
+      background:
+        radial-gradient(circle at 90% 15%, rgba(243, 69, 107, 0.22), transparent 50%),
+        var(--surface);
+    }
+
+    .tile-hero h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.9rem, 1.1rem + 2.6vw, 3.1rem);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      color: var(--white);
+      max-width: 14ch;
+    }
+
+    .tile-hero h1 span { color: var(--coral); }
+
+    .tile-hero p {
+      margin: 0 0 1.4rem;
+      color: rgba(245, 226, 209, 0.78);
+      max-width: 48ch;
+      font-size: 0.98rem;
+    }
+
+    .hero-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn-ghost {
+      background: rgba(245, 226, 209, 0.08);
+      color: var(--cream);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 0.55rem 1.05rem;
+      border-radius: 999px;
+    }
+
+    .btn-ghost:hover { border-color: var(--cream); }
+
+    /* Mascot tile */
+    .tile-mascot {
+      background: var(--cream);
+      color: var(--surface);
+      align-items: center;
+      text-align: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .tile-mascot img {
+      display: block;
+      inline-size: 210px;
+      max-inline-size: 85%;
+      block-size: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+
+    .tile-mascot small {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--surface);
+      opacity: 0.75;
+    }
+
+    /* Coral highlight tile */
+    .tile-coral {
+      background: var(--coral);
+      color: var(--white);
+      border-color: transparent;
+    }
+
+    .tile-coral .badge {
+      background: rgba(32, 38, 50, 0.22);
+      color: var(--white);
+    }
+
+    .stat-num {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0.25rem 0;
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      opacity: 0.9;
+    }
+
+    /* Interactive problem tile */
+    .formula-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      background: #141821;
+      border: 1px solid rgba(243, 69, 107, 0.35);
+      color: var(--cream);
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      margin: 0.75rem 0;
+    }
+
+    /* Native disclosure accordion (modern-web-guidance: accordion) */
+    details.bento-hint {
+      margin-top: 0.5rem;
+    }
+
+    details.bento-hint summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5ch;
+      border: 1px solid var(--coral);
+      color: var(--coral);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    details.bento-hint summary::-webkit-details-marker { display: none; }
+    details.bento-hint summary::before { content: "▸"; display: inline-block; transition: rotate 0.2s; }
+    details.bento-hint[open] > summary::before { rotate: 90deg; }
+    details.bento-hint summary:hover { background: var(--coral); color: var(--white); }
+
+    details.bento-hint::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details.bento-hint:not([open])::details-content { block-size: 0; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.bento-hint::details-content {
+        transition: block-size 0.28s ease-in-out, content-visibility 0.28s ease-in-out, display 0.28s ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .hint-box {
+      margin-top: 0.75rem;
+      font-size: 0.86rem;
+      color: rgba(245, 226, 209, 0.85);
+      background: rgba(245, 226, 209, 0.06);
+      padding: 0.75rem;
+      border-radius: 12px;
+    }
+
+    /* Track list */
+    .track-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.5rem;
+    }
+
+    .track-chip {
+      background: var(--surface-hi);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.8rem 0.9rem;
+    }
+
+    .track-chip strong {
+      display: block;
+      color: var(--white);
+      font-size: 0.92rem;
+    }
+
+    .track-chip span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--coral);
+    }
+
+    /* Events list */
+    .event-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .event-row:last-child { border-bottom: none; }
+
+    .event-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--coral);
+      background: var(--coral-soft);
+      padding: 0.25rem 0.55rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .event-info { flex: 1; }
+    .event-info strong { display: block; color: var(--white); font-size: 0.92rem; }
+    .event-info span { font-size: 0.8rem; color: rgba(245, 226, 209, 0.68); }
+
+    /* Quote tile */
+    .tile-quote {
+      background:
+        linear-gradient(135deg, rgba(243, 69, 107, 0.12), transparent 60%),
+        var(--surface);
+    }
+
+    .tile-quote blockquote {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--white);
+    }
+
+    .tile-quote cite {
+      display: block;
+      margin-top: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-style: normal;
+      font-size: 0.76rem;
+      color: var(--coral);
+    }
+
+    /* Floating Proposal Switcher */
+    .switcher {
+      position: fixed;
+      inset-block-end: 1rem;
+      inset-inline-end: 1rem;
+      z-index: 50;
+      background: #0F131B;
+      color: var(--cream);
+      padding: 0.45rem 0.6rem;
+      border-radius: 999px;
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      align-items: safe center;
+      gap: 0.3rem;
+      max-inline-size: calc(100dvw - 2rem);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      border: 1px solid rgba(245,226,209,0.2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+    }
+
+    .switcher a {
+      color: rgba(245,226,209,0.82);
+      text-decoration: none;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .switcher a:hover { color: var(--white); background: rgba(255,255,255,0.1); }
+    .switcher a[aria-current="page"] {
+      background: var(--coral);
+      color: var(--white);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      .switcher a[aria-current="page"] { border: 2px solid Highlight; }
+    }
+
+    @media (max-width: 920px) {
+      .span-8, .span-6, .span-4, .span-3 { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar site-header">
+      <div class="header-inner">
+        <a class="topbar-brand" href="../index.html">
+          <img src="../contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20RRSS%20(2).png" alt="Club MatEs" />
+          <span>Club MatEs</span>
+        </a>
+        <nav aria-label="Navegación principal">
+          <button class="menu-button" type="button" popovertarget="bento-menu" popovertargetaction="toggle" aria-controls="bento-menu">
+            Menú
+          </button>
+          <ul id="bento-menu" class="site-menu" popover="auto">
+            <li><a href="#tracks">Grupos</a></li>
+            <li><a href="#agenda">Agenda</a></li>
+            <li><a href="#reto">Reto Semanal</a></li>
+            <li><a class="pill-cta" href="#agenda">Únete gratis</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="bento">
+      <!-- Hero 8 cols -->
+      <section class="tile tile-hero span-8">
+        <div>
+          <span class="badge">● Semestre 2026-1 · Inscripciones abiertas</span>
+          <h1>Matemáticas en comunidad, <span>sin prisas</span> y con rigor.</h1>
+          <p>
+            Coloquios estudiantiles, preparación olímpica, biblioteca colaborativa en LaTeX y tardes de
+            pizarra abierta para todo amante de las demostraciones elegantes.
+          </p>
+        </div>
+        <div class="hero-btns">
+          <a class="pill-cta" href="#agenda">Ver próxima sesión →</a>
+          <a class="btn-ghost" href="#reto">Intentar reto #42</a>
+        </div>
+      </section>
+
+      <!-- Mascot 4 cols -->
+      <aside class="tile tile-mascot span-4">
+        <img src="../contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20(3).png" alt="Logo Club MατΣs con tortuga" />
+        <small>MατΣs · PASO FIRME, DEMOSTRACIÓN CLARA</small>
+      </aside>
+
+      <!-- Stats 3 cols -->
+      <div class="tile tile-coral span-3">
+        <span class="badge">Comunidad</span>
+        <div>
+          <div class="stat-num">+140</div>
+          <div class="stat-label">Estudiantes activos en 4 grupos de estudio y Discord</div>
+        </div>
+      </div>
+
+      <!-- Tracks 6 cols -->
+      <section id="tracks" class="tile span-6">
+        <span class="badge">Líneas de Estudio</span>
+        <div class="track-list">
+          <div class="track-chip">
+            <strong>Álgebra Moderna</strong>
+            <span>G/ker(φ) ≅ Im(φ)</span>
+          </div>
+          <div class="track-chip">
+            <strong>Topología General</strong>
+            <span>Lema de Urysohn</span>
+          </div>
+          <div class="track-chip">
+            <strong>Análisis Complejo</strong>
+            <span>∮ f(z) dz = 0</span>
+          </div>
+          <div class="track-chip">
+            <strong>Combinatoria &amp; Putnam</strong>
+            <span>Principio del Buen Orden</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quote 3 cols -->
+      <div class="tile tile-quote span-3">
+        <span class="badge">Pizarra</span>
+        <blockquote>«Ex ungue leonem — Por la garra se conoce al león.»</blockquote>
+        <cite>— Johann Bernoulli (1698)</cite>
+      </div>
+
+      <!-- Problem of the Week 6 cols -->
+      <section id="reto" class="tile span-6">
+        <div>
+          <span class="badge">Problema de la Semana #42</span>
+          <h2 style="margin:0 0 0.4rem; color:var(--white); font-size:1.35rem;">Invariante en un tablero <em>n</em> × <em>n</em></h2>
+          <p style="margin:0; font-size:0.9rem; color:rgba(245,226,209,0.78);">
+            En cada casilla de un tablero 8 × 8 se escribe un número real. En cada paso puedes multiplicar
+            toda una fila o columna por −1. ¿Siempre existe una secuencia que haga no negativa la suma de cada fila y columna?
+          </p>
+          <div class="formula-pill">S = ∑ aᵢⱼ &nbsp;→&nbsp; Principio del Buen Orden / Monovariante</div>
+        </div>
+        <details class="bento-hint">
+          <summary>Ver / Ocultar pista</summary>
+          <div class="hint-box">
+            <strong>Pista:</strong> Observa que solo existen 2<sup>16</sup> configuraciones posibles de signos. Cada vez que una fila
+            o columna tiene suma negativa y la invertimos, la suma total <em>S</em> del tablero aumenta estrictamente.
+          </div>
+        </details>
+      </section>
+
+      <!-- Upcoming Agenda 6 cols -->
+      <section id="agenda" class="tile span-6">
+        <span class="badge">Próximas Sesiones</span>
+        <div>
+          <div class="event-row">
+            <span class="event-date">JUE 14</span>
+            <div class="event-info">
+              <strong>Coloquio: Axioma de Elección y Paradojas</strong>
+              <span>Auditorio B · 18:00 · Con café y pizarra libre</span>
+            </div>
+          </div>
+          <div class="event-row">
+            <span class="event-date">VIE 15</span>
+            <div class="event-info">
+              <strong>Taller Olímpico: Teoría de Números</strong>
+              <span>Sala 304 · 16:00 · Abierto a todos los niveles</span>
+            </div>
+          </div>
+          <div class="event-row">
+            <span class="event-date">JUE 21</span>
+            <div class="event-info">
+              <strong>Teorema de Green e Integrales de Contorno</strong>
+              <span>Sala 210 · 18:00 · Invitada: Dra. Elena Valdés</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="switcher" aria-label="Cambiar de propuesta">
+    <a href="../index.html">Índice</a>
+    <a href="01-editorial.html">01 Editorial</a>
+    <a href="02-bento.html" aria-current="page">02 Bento</a>
+    <a href="03-neobrutalism.html">03 Brutal</a>
+    <a href="04-swiss.html">04 Swiss</a>
+    <a href="05-glassmorphism.html">05 Glass</a>
+  </nav>
+  <script type="module" src="mwg-enhancements.js"></script>
+</body>
+</html>

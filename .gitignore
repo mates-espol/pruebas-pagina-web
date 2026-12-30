@@ -1,0 +1,9 @@
+# Archivos editables pesados no necesarios para la web
+*.ai
+*.psd
+*.fig
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+*~

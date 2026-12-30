@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club MatEs — Propuesta 04: Estilo Suizo / Geométrico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #202632;
+      --coral: #F3456B;
+      --cream: #F5E2D1;
+      --white: #FFFFFF;
+      --line: rgba(32, 38, 50, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: var(--white);
+      color: var(--ink);
+      line-height: 1.45;
+      min-block-size: 100dvh;
+      overflow-x: clip;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: 2px;
+    }
+
+    .swiss-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+
+    /* Header row */
+    .swiss-header {
+      display: grid;
+      grid-template-columns: 3fr 5fr 4fr;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .cell {
+      padding: 1.25rem 1.5rem;
+      border-right: 1px solid var(--line);
+    }
+
+    .cell:last-child { border-right: none; }
+
+    .swiss-brand img {
+      block-size: 38px;
+      inline-size: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      display: block;
+    }
+
+    .swiss-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .swiss-nav {
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      align-items: safe center;
+      justify-content: flex-end;
+      gap: 1.25rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .swiss-nav a {
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .swiss-nav a:hover { color: var(--coral); }
+
+    /* Poster Hero */
+    .poster-hero {
+      display: grid;
+      grid-template-columns: 8fr 4fr;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .poster-left {
+      padding: 3.5rem 2rem;
+      border-right: 1px solid var(--line);
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .swiss-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--coral);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .poster-left h1 {
+      margin: 0 0 1.5rem;
+      font-size: clamp(2.2rem, 1.2rem + 3.6vw, 4.8rem);
+      font-weight: 900;
+      line-height: 0.94;
+      letter-spacing: -0.05em;
+    }
+
+    .poster-left h1 span { color: var(--coral); }
+
+    .poster-lead {
+      max-width: 52ch;
+      font-size: 1.08rem;
+      margin: 0 0 2rem;
+      background: var(--white);
+      display: inline-block;
+      padding: 0.5rem 0;
+    }
+
+    .swiss-btn {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--white);
+      text-decoration: none;
+      padding: 0.85rem 1.6rem;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .swiss-btn:hover { background: var(--coral); }
+
+    .poster-right {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .poster-art {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Geometric SVG mesh accent */
+    .poster-art svg {
+      width: 100%;
+      height: auto;
+      opacity: 0.9;
+    }
+
+    .poster-logo-box {
+      background: var(--cream);
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--ink);
+    }
+
+    .poster-logo-box img {
+      display: block;
+      block-size: 54px;
+      inline-size: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+
+    .poster-logo-box span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* 3-Column Swiss Index */
+    .swiss-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .swiss-col {
+      padding: 2.2rem 1.75rem;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .swiss-col:last-child { border-right: none; }
+
+    .big-num {
+      font-size: 3.4rem;
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+      color: var(--coral);
+    }
+
+    .swiss-col h2 {
+      margin: 0.5rem 0 0.6rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .swiss-col p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: #464E5E;
+    }
+
+    .col-foot {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Schedule Matrix */
+    .matrix-section {
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .matrix-side {
+      background: var(--cream);
+      padding: 2.5rem 1.75rem;
+      border-right: 1px solid var(--line);
+    }
+
+    .matrix-side h2 {
+      margin: 0 0 0.75rem;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .matrix-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .matrix-item {
+      display: grid;
+      grid-template-columns: 110px 1fr 140px;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 1.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .matrix-item:last-child { border-bottom: none; }
+
+    .matrix-item time {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--coral);
+      font-size: 0.85rem;
+    }
+
+    .matrix-item strong { display: block; font-size: 1rem; }
+    .matrix-item small { color: #545C6D; font-size: 0.85rem; }
+
+    .matrix-room {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .swiss-footer {
+      padding: 2rem 1.75rem 5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+    }
+
+    /* Switcher */
+    .switcher {
+      position: fixed;
+      inset-block-end: 1rem;
+      inset-inline-end: 1rem;
+      z-index: 50;
+      background: var(--ink);
+      color: var(--cream);
+      padding: 0.45rem 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      align-items: safe center;
+      gap: 0.3rem;
+      max-inline-size: calc(100dvw - 2rem);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+    }
+
+    .switcher a {
+      color: rgba(245,226,209,0.82);
+      text-decoration: none;
+      padding: 0.3rem 0.55rem;
+    }
+
+    .switcher a:hover { color: var(--white); }
+    .switcher a[aria-current="page"] {
+      background: var(--coral);
+      color: var(--white);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      .switcher a[aria-current="page"] { border: 2px solid Highlight; }
+    }
+
+    @media (max-width: 900px) {
+      .swiss-header, .poster-hero, .swiss-row, .matrix-section { grid-template-columns: 1fr; }
+      .cell, .poster-left, .swiss-col, .matrix-side { border-right: none; border-bottom: 1px solid var(--line); }
+      .matrix-item { grid-template-columns: 1fr; gap: 0.35rem; }
+      .matrix-room { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="swiss-grid">
+    <header class="swiss-header">
+      <div class="cell swiss-brand">
+        <a href="../index.html">
+          <img src="../contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20(4).png" alt="Club MατΣs" />
+        </a>
+      </div>
+      <div class="cell swiss-meta">
+        <span>FACULTAD DE CIENCIAS</span>
+        <span>SEMESTRE 2026 — I</span>
+      </div>
+      <nav class="cell swiss-nav" aria-label="Navegación">
+        <a href="#pilares">01 Pilares</a>
+        <a href="#calendario">02 Calendario</a>
+        <a href="#contacto">03 Contacto</a>
+      </nav>
+    </header>
+
+    <section class="poster-hero">
+      <div class="poster-left">
+        <div class="swiss-index">PROYECTO ESTUDIANTIL · RIGOR + COMUNIDAD</div>
+        <h1>ESTRUCTURA,<br />DEMOSTRACIÓN<br />Y <span>BELLEZA</span>.</h1>
+        <p class="poster-lead">
+          Club MatEs articula seminarios semanales, grupos de investigación temprana y entrenamiento olímpico
+          bajo una premisa simple: comprender a profundidad cada teorema.
+        </p>
+        <div>
+          <a href="#calendario" class="swiss-btn">Consultar Calendario 2026</a>
+        </div>
+      </div>
+
+      <aside class="poster-right">
+        <div class="poster-art">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--coral);">MALLA TOPOLÓGICA · FIG. 04</span>
+          <svg viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M10 30 Q 160 5 310 50 M10 60 Q 150 25 310 85 M10 95 Q 140 55 310 120 M10 130 Q 130 95 310 155" stroke="#F3456B" stroke-width="1.6"/>
+            <path d="M35 15 Q 65 95 25 165 M95 12 Q 125 90 90 165 M160 15 Q 180 90 165 165 M225 22 Q 240 95 235 165 M285 35 Q 295 100 295 165" stroke="#F3456B" stroke-width="1.4" opacity="0.75"/>
+          </svg>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:var(--cream);">
+            ∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)<br />
+            <span style="color:var(--coral);">Q.E.D.</span>
+          </div>
+        </div>
+        <div class="poster-logo-box">
+          <img src="../contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20(1).png" alt="Logo Club MatEs" />
+          <span>EX UNGUE<br />LEONEM<br />1698</span>
+        </div>
+      </aside>
+    </section>
+
+    <section id="pilares" class="swiss-row">
+      <article class="swiss-col">
+        <div>
+          <div class="big-num">01</div>
+          <h2>Coloquios Abiertos</h2>
+          <p>Exposiciones semanales sobre álgebra, análisis, topología y fundamentos, diseñadas para conectar cursos con investigación actual.</p>
+        </div>
+        <div class="col-foot"><span>JUEVES 18:00</span><span style="color:var(--coral);">AUDITORIO B</span></div>
+      </article>
+
+      <article class="swiss-col">
+        <div>
+          <div class="big-num">02</div>
+          <h2>Archivo Colaborativo</h2>
+          <p>Repositorio abierto en LaTeX con soluciones verificadas, guías de estudio y notas de seminario producidas por miembros del club.</p>
+        </div>
+        <div class="col-foot"><span>+85 DOCUMENTOS</span><span style="color:var(--coral);">ACCESO LIBRE</span></div>
+      </article>
+
+      <article class="swiss-col">
+        <div>
+          <div class="big-num">03</div>
+          <h2>Olimpiadas &amp; Putnam</h2>
+          <p>Resolución sistemática de problemas de alta exigencia en combinatoria, geometría y teoría de números en equipos de práctica.</p>
+        </div>
+        <div class="col-foot"><span>VIERNES 16:00</span><span style="color:var(--coral);">SALA 304</span></div>
+      </article>
+    </section>
+
+    <section id="calendario" class="matrix-section">
+      <div class="matrix-side">
+        <div class="swiss-index">PROGRAMACIÓN</div>
+        <h2>AGENDA<br />MAYO — JUNIO</h2>
+        <p style="font-size:0.92rem; color:#384050;">
+          Todas las actividades son gratuitas y no requieren inscripción previa. Trae cuaderno, tiza o curiosidad.
+        </p>
+      </div>
+      <div class="matrix-list">
+        <div class="matrix-item">
+          <time>14.05.2026</time>
+          <div><strong>Lema de Urysohn y Espacios Normales</strong><small>Seminario de Topología General · Nivel intermedio</small></div>
+          <span class="matrix-room">SALA 210 · 18:00</span>
+        </div>
+        <div class="matrix-item">
+          <time>21.05.2026</time>
+          <div><strong>Teoremas de Isomorfía en Grupos</strong><small>Taller práctico con ejercicios en pizarra</small></div>
+          <span class="matrix-room">SALA 304 · 17:30</span>
+        </div>
+        <div class="matrix-item">
+          <time>28.05.2026</time>
+          <div><strong>Teorema de Cauchy y Residuos</strong><small>Análisis Complejo aplicado a integrales reales</small></div>
+          <span class="matrix-room">AUDITORIO B · 18:00</span>
+        </div>
+        <div class="matrix-item">
+          <time>04.06.2026</time>
+          <div><strong>Simulacro Interuniversitario MatEs</strong><small>Competencia amistosa por parejas · Premios simbólicos</small></div>
+          <span class="matrix-room">HALL CENTRAL · 15:00</span>
+        </div>
+      </div>
+    </section>
+
+    <footer id="contacto" class="swiss-footer">
+      <span>CLUB MATES · PROPUESTA 04 — ESTILO SWISS (AWESOME-DESIGN-SKILLS)</span>
+      <span>CONTACTO@CLUBMATES.EDU</span>
+    </footer>
+  </div>
+
+  <nav class="switcher" aria-label="Cambiar de propuesta">
+    <a href="../index.html">Índice</a>
+    <a href="01-editorial.html">01 Editorial</a>
+    <a href="02-bento.html">02 Bento</a>
+    <a href="03-neobrutalism.html">03 Brutal</a>
+    <a href="04-swiss.html" aria-current="page">04 Swiss</a>
+    <a href="05-glassmorphism.html">05 Glass</a>
+  </nav>
+</body>
+</html>

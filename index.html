@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club MatEs — Galería de Propuestas Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #202632;
+      --navy-deep: #151922;
+      --navy-soft: #2A3242;
+      --coral: #F3456B;
+      --coral-bright: #FD486F;
+      --cream: #F5E2D1;
+      --cream-light: #FBF4EC;
+      --white: #FFFFFF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--navy-deep);
+      color: var(--cream);
+      line-height: 1.55;
+      min-block-size: 100dvh;
+      overflow-x: clip;
+    }
+
+    /* Subtle wireframe mesh inspired by plantilla_historias_ig.svg */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.16;
+      background-image:
+        radial-gradient(circle at 85% 10%, rgba(243, 69, 107, 0.35), transparent 45%),
+        linear-gradient(rgba(243, 69, 107, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(243, 69, 107, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 70%);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid rgba(245, 226, 209, 0.14);
+      margin-bottom: 2.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-logo {
+      inline-size: 64px;
+      block-size: auto;
+      aspect-ratio: 1 / 1;
+      display: block;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid rgba(245, 226, 209, 0.2);
+      background: var(--navy);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 1rem + 1.6vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--white);
+    }
+
+    .brand p {
+      margin: 0.2rem 0 0;
+      font-size: 0.92rem;
+      color: rgba(245, 226, 209, 0.72);
+    }
+
+    .palette-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: rgba(32, 38, 50, 0.85);
+      border: 1px solid rgba(245, 226, 209, 0.14);
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+    }
+
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: rgba(245, 226, 209, 0.85);
+    }
+
+    .swatch i {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .intro {
+      max-width: 780px;
+      margin-bottom: 2.5rem;
+    }
+
+    .intro .eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--coral);
+      margin-bottom: 0.6rem;
+    }
+
+    .intro h2 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.85rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--white);
+    }
+
+    .intro p {
+      margin: 0;
+      color: rgba(245, 226, 209, 0.78);
+      font-size: 1.02rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      grid-auto-rows: auto 1fr;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--navy);
+      border: 1px solid rgba(245, 226, 209, 0.12);
+      border-radius: 20px;
+      overflow: clip;
+      grid-row: span 2;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card:focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--coral);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .preview {
+      height: 190px;
+      padding: 1.25rem;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .preview-tag {
+      align-self: flex-start;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Mini visual thumbnails for each style */
+    .p-editorial {
+      background: var(--cream-light);
+      color: var(--navy);
+      border-bottom: 1px solid rgba(32, 38, 50, 0.15);
+    }
+    .p-editorial .preview-tag { background: var(--navy); color: var(--cream); }
+    .p-editorial .mini-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 2rem;
+      line-height: 1;
+      color: var(--navy);
+    }
+    .p-editorial .mini-rule { height: 2px; background: var(--coral); width: 48px; margin-top: 0.5rem; }
+
+    .p-bento {
+      background: #141821;
+      color: var(--cream);
+    }
+    .p-bento .preview-tag { background: rgba(243, 69, 107, 0.2); color: var(--coral); border: 1px solid rgba(243,69,107,0.4); }
+    .p-bento .mini-bento {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 0.45rem;
+      height: 84px;
+    }
+    .p-bento .mini-bento span {
+      border-radius: 10px;
+      background: var(--navy-soft);
+      border: 1px solid rgba(245, 226, 209, 0.12);
+    }
+    .p-bento .mini-bento span:nth-child(2) { background: var(--coral); }
+    .p-bento .mini-bento span:nth-child(3) { background: var(--cream); }
+
+    .p-neobrutalism {
+      background: var(--cream);
+      color: var(--navy);
+    }
+    .p-neobrutalism .preview-tag {
+      background: var(--coral);
+      color: var(--white);
+      border: 2px solid var(--navy);
+      box-shadow: 3px 3px 0 var(--navy);
+      border-radius: 4px;
+    }
+    .p-neobrutalism .mini-box {
+      background: var(--white);
+      border: 3px solid var(--navy);
+      box-shadow: 5px 5px 0 var(--navy);
+      padding: 0.65rem 0.85rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .p-swiss {
+      background: var(--white);
+      color: var(--navy);
+      background-image:
+        linear-gradient(rgba(32,38,50,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(32,38,50,0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .p-swiss .preview-tag { background: var(--coral); color: var(--white); border-radius: 0; }
+    .p-swiss .mini-swiss {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-top: 2px solid var(--navy);
+      padding-top: 0.5rem;
+    }
+    .p-swiss .mini-swiss strong { font-size: 2.3rem; line-height: 0.9; letter-spacing: -0.05em; }
+    .p-swiss .mini-swiss em { font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--coral); font-weight: 600; }
+
+    .p-glass {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(243, 69, 107, 0.55), transparent 55%),
+        radial-gradient(circle at 85% 80%, rgba(245, 226, 209, 0.28), transparent 50%),
+        var(--navy-deep);
+      color: var(--white);
+    }
+    .p-glass .preview-tag {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(8px);
+      color: var(--cream);
+    }
+    .p-glass .mini-glass {
+      background: rgba(32, 38, 50, 0.55);
+      border: 1px solid rgba(245, 226, 209, 0.25);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 0.75rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--cream);
+    }
+
+    .card-body {
+      padding: 1.4rem 1.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.65rem;
+    }
+
+    .card-body h3 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-body h3 span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--coral);
+      font-weight: 500;
+    }
+
+    .card-body p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: rgba(245, 226, 209, 0.76);
+      flex: 1;
+    }
+
+    .card-cta {
+      margin-top: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--coral);
+    }
+
+    .card:hover .card-cta { color: var(--cream); }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(245, 226, 209, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.84rem;
+      color: rgba(245, 226, 209, 0.55);
+    }
+
+    footer code {
+      color: var(--cream);
+      background: rgba(255,255,255,0.08);
+      padding: 0.15rem 0.4rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img class="brand-logo" src="contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20RRSS%20(2).png" alt="Logo Club MatEs" />
+        <div>
+          <h1>Club MatEs — Propuestas Web</h1>
+          <p>5 direcciones visuales basadas en <strong>awesome-design-skills</strong> + identidad oficial</p>
+        </div>
+      </div>
+
+      <div class="palette-bar" aria-label="Paleta oficial de Club MatEs">
+        <span class="swatch"><i style="background:#202632"></i>#202632</span>
+        <span class="swatch"><i style="background:#F3456B"></i>#F3456B</span>
+        <span class="swatch"><i style="background:#F5E2D1"></i>#F5E2D1</span>
+      </div>
+    </header>
+
+    <section class="intro">
+      <span class="eyebrow">Prototipos Locales Interactivos</span>
+      <h2>Explora cómo se vería la web del Club de Matemáticas en 5 estilos distintos</h2>
+      <p>
+        Cada propuesta mantiene los colores exactos extraídos de tus archivos (pizarra azul marino <strong>#202632</strong>,
+        coral MatEs <strong>#F3456B</strong> y crema cálido <strong>#F5E2D1</strong>), los logos oficiales, la tortuga mascota y las
+        referencias matemáticas de la plantilla de historias. Haz clic en cualquiera para ver la página completa en vivo.
+      </p>
+    </section>
+
+    <main class="grid">
+      <a class="card" href="propuestas/01-editorial.html">
+        <div class="preview p-editorial">
+          <span class="preview-tag">skill: editorial</span>
+          <div>
+            <div class="mini-title">Revista &amp; Cuaderno</div>
+            <div class="mini-rule"></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>01. Editorial Académico <span>editorial</span></h3>
+          <p>
+            Inspirado en revistas científicas y cuadernos matemáticos clásicos. Tipografía serif elegante,
+            superficie crema tipo papel, marginalia de teoremas y jerarquía de lectura impecable.
+          </p>
+          <span class="card-cta">Abrir propuesta completa →</span>
+        </div>
+      </a>
+
+      <a class="card" href="propuestas/02-bento.html">
+        <div class="preview p-bento">
+          <span class="preview-tag">skill: bento</span>
+          <div class="mini-bento" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>02. Bento Grid Modular <span>bento</span></h3>
+          <p>
+            Dashboard moderno en modo oscuro sobre la pizarra oficial #202632. Bloques asimétricos para
+            el Problema de la Semana, seminarios, áreas de estudio, citas y acceso rápido a la comunidad.
+          </p>
+          <span class="card-cta">Abrir propuesta completa →</span>
+        </div>
+      </a>
+
+      <a class="card" href="propuestas/03-neobrutalism.html">
+        <div class="preview p-neobrutalism">
+          <span class="preview-tag">skill: neobrutalism</span>
+          <div class="mini-box">G / ker(φ) ≅ Im(φ) — CLUB MATES</div>
+        </div>
+        <div class="card-body">
+          <h3>03. Neobrutalismo Estudiantil <span>neobrutalism</span></h3>
+          <p>
+            Energía universitaria con bordes gruesos de 3px, sombras sólidas sin difuminado, cinta de teoremas
+            en movimiento y alto contraste. Ideal si quieren una vibra fresca, memorable y juvenil.
+          </p>
+          <span class="card-cta">Abrir propuesta completa →</span>
+        </div>
+      </a>
+
+      <a class="card" href="propuestas/04-swiss.html">
+        <div class="preview p-swiss">
+          <span class="preview-tag">skill: swiss</span>
+          <div class="mini-swiss">
+            <strong>04</strong>
+            <em>∫ f(x)dx = F(b) − F(a)</em>
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>04. Estilo Suizo / Geométrico <span>swiss</span></h3>
+          <p>
+            Rigor tipográfico internacional: grilla matemática visible, numeración monumental,
+            composición asimétrica tipo póster de coloquio y máxima claridad informativa.
+          </p>
+          <span class="card-cta">Abrir propuesta completa →</span>
+        </div>
+      </a>
+
+      <a class="card" href="propuestas/05-glassmorphism.html">
+        <div class="preview p-glass">
+          <span class="preview-tag">skill: glassmorphism + cosmic</span>
+          <div class="mini-glass">∮_C f(z) dz = 0 &nbsp;·&nbsp; Q.E.D.</div>
+        </div>
+        <div class="card-body">
+          <h3>05. Pizarra Topológica Glass <span>glassmorphism</span></h3>
+          <p>
+            Traducción directa de tu <code>plantilla_historias_ig.svg</code> a la web: malla topológica coral
+            en movimiento sutil, fórmulas flotantes y paneles de vidrio esmerilado sobre fondo profundo.
+          </p>
+          <span class="card-cta">Abrir propuesta completa →</span>
+        </div>
+      </a>
+    </main>
+
+    <footer>
+      <span>Club MatEs · Identidad extraída de <code>contenidos/</code></span>
+      <span>Referencias de estilo: <code>bergside/awesome-design-skills</code></span>
+    </footer>
+  </div>
+</body>
+</html>

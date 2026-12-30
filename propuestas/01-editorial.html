@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club MatEs — Propuesta 01: Editorial Académico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #202632;
+      --ink-muted: #4A5263;
+      --coral: #F3456B;
+      --coral-dark: #D22F54;
+      --paper: #FBF4EC;
+      --paper-warm: #F5E2D1;
+      --white: #FFFFFF;
+      --rule: rgba(32, 38, 50, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      line-height: 1.65;
+      min-block-size: 100dvh;
+      overflow-x: clip;
+    }
+
+    a:focus-visible, button:focus-visible, summary:focus-visible, .table-wrapper:focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Top masthead (modern-web-guidance: navbar) */
+    .masthead {
+      border-bottom: 1px solid var(--rule);
+      padding-block: 1rem;
+      position: sticky;
+      inset-block-start: 0;
+      background: rgba(251, 244, 236, 0.94);
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+
+    .masthead.is-measuring * { transition: none !important; }
+
+    .masthead-inner {
+      display: flex;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .masthead-inner > * { flex-shrink: 0; white-space: nowrap; }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-link img {
+      display: block;
+      block-size: 42px;
+      inline-size: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+
+    .issue-meta {
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .menu-button {
+      anchor-name: --menu-button;
+      background: var(--ink);
+      color: var(--paper);
+      border: 1px solid var(--ink);
+      padding: 0.45rem 0.9rem;
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .site-menu {
+      list-style: none;
+      margin: 0;
+      padding: 0.85rem;
+      position: fixed;
+      inset: auto;
+      inset-block-start: 4.5rem;
+      inset-block-start: anchor(--menu-button bottom);
+      inset-inline-end: 1rem;
+      inline-size: min(80dvw, 18rem);
+      max-inline-size: calc(100dvw - 2rem);
+      max-block-size: calc(100dvh - 6rem);
+      overflow: auto;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      box-shadow: 0 12px 30px rgba(32, 38, 50, 0.2);
+      display: grid;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    @supports not selector(:popover-open) {
+      .site-menu[popover]:not(.\:popover-open) { display: none; }
+    }
+
+    .masthead.is-wide .menu-button { display: none; }
+    .masthead.is-wide .site-menu {
+      position: static;
+      display: flex;
+      align-items: safe center;
+      gap: 1.5rem;
+      inline-size: auto;
+      max-inline-size: none;
+      max-block-size: none;
+      overflow: visible;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .site-menu a {
+      text-decoration: none;
+      color: var(--ink);
+      transition: color 0.18s;
+    }
+
+    .site-menu a:hover { color: var(--coral); }
+
+    .btn-editorial {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      background: var(--ink);
+      color: var(--paper);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: background 0.18s;
+    }
+
+    .btn-editorial:hover { background: var(--coral); color: var(--white); }
+
+    /* Hero */
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+      border-bottom: 2px solid var(--ink);
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .kicker {
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Gelasio', Georgia, serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 1.2rem + 3vw, 3.8rem);
+      line-height: 1.08;
+      margin: 0 0 1.4rem;
+    }
+
+    .hero h1 em {
+      color: var(--coral);
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .hero-lead {
+      font-size: 1.12rem;
+      color: var(--ink-muted);
+      max-width: 56ch;
+      margin: 0 0 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn-outline {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.18s;
+    }
+
+    .btn-outline:hover { border-color: var(--coral); color: var(--coral); }
+
+    .hero-figure {
+      background: var(--paper-warm);
+      padding: 2rem;
+      border: 1px solid var(--rule);
+      position: relative;
+    }
+
+    .hero-figure::before {
+      content: "FIG. 01 — EMBLEMA";
+      position: absolute;
+      top: -0.65rem;
+      left: 1.25rem;
+      background: var(--paper);
+      padding: 0 0.5rem;
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--coral);
+      letter-spacing: 0.08em;
+    }
+
+    .hero-figure img {
+      inline-size: 100%;
+      max-inline-size: 300px;
+      block-size: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 1.25rem;
+    }
+
+    .hero-caption {
+      font-family: 'Gelasio', Georgia, serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--rule);
+      padding-top: 0.9rem;
+      margin: 0;
+    }
+
+    /* Editorial quote band */
+    .quote-band {
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    .quote-band blockquote {
+      margin: 0;
+      font-family: 'Gelasio', Georgia, serif;
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--ink);
+    }
+
+    .quote-band cite {
+      font-family: 'Ubuntu Mono', monospace;
+      font-style: normal;
+      font-size: 0.82rem;
+      color: var(--coral);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Multi-column journal layout */
+    .section {
+      padding: 4rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+    }
+
+    .section-num {
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--coral);
+      letter-spacing: 0.08em;
+    }
+
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .article-col {
+      border-top: 2px solid var(--ink);
+      padding-top: 1.1rem;
+    }
+
+    .article-col .tag {
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--coral);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .article-col h3 {
+      margin: 0.45rem 0 0.7rem;
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+
+    .article-col p {
+      margin: 0 0 1rem;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .article-col .meta {
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--ink);
+    }
+
+    /* Problem of the week */
+    .problem-spread {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .problem-box {
+      background: var(--ink);
+      color: var(--paper-warm);
+      padding: 2.2rem;
+    }
+
+    .problem-box .kicker { color: var(--coral); }
+
+    .problem-box h3 {
+      color: var(--white);
+      font-size: 1.65rem;
+      margin: 0 0 1rem;
+    }
+
+    .formula-block {
+      font-family: 'Ubuntu Mono', monospace;
+      background: rgba(255,255,255,0.06);
+      border-left: 3px solid var(--coral);
+      padding: 1rem 1.2rem;
+      margin: 1.25rem 0;
+      font-size: 1rem;
+      color: var(--white);
+    }
+
+    details.hint {
+      margin-top: 1.25rem;
+      border-top: 1px solid rgba(245, 226, 209, 0.2);
+      padding-top: 0.9rem;
+    }
+
+    details.hint summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5ch;
+      cursor: pointer;
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--coral);
+      font-weight: 700;
+    }
+
+    details.hint summary::-webkit-details-marker { display: none; }
+
+    details.hint summary::before {
+      content: "▸";
+      display: inline-block;
+      transition: rotate 0.2s;
+    }
+
+    details.hint[open] > summary::before { rotate: 90deg; }
+
+    details.hint::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details.hint:not([open])::details-content { block-size: 0; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.hint::details-content {
+        transition: block-size 0.28s ease-in-out, content-visibility 0.28s ease-in-out, display 0.28s ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    details.hint p {
+      margin: 0.75rem 0 0;
+      font-size: 0.92rem;
+      color: rgba(245, 226, 209, 0.85);
+    }
+
+    /* Responsive seminar table (modern-web-guidance: responsive-table) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(480px, 75dvh);
+      scrollbar-gutter: stable;
+      container-type: inline-size;
+    }
+
+    .ledger {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.92rem;
+      --label-1: "Fecha";
+      --label-2: "Charla / Actividad";
+      --label-3: "Expositor";
+    }
+
+    .ledger caption {
+      text-align: left;
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      padding-block-end: 0.65rem;
+    }
+
+    .ledger thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--paper);
+    }
+
+    .ledger th {
+      text-align: left;
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      padding: 0.65rem 0.5rem;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .ledger tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--paper);
+      color: var(--coral);
+      white-space: nowrap;
+      font-weight: 700;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      padding: 0.9rem 0.5rem;
+    }
+
+    .ledger td {
+      padding: 0.9rem 0.5rem;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    @container (width < 460px) {
+      .ledger, .ledger thead, .ledger tbody, .ledger tr, .ledger th, .ledger td {
+        display: block;
+      }
+      .ledger thead { display: none; }
+      .ledger tr {
+        margin-block-end: 1rem;
+        border: 1px solid var(--rule);
+        background: var(--white);
+      }
+      .ledger tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--paper-warm);
+        border-bottom: 1px solid var(--rule);
+      }
+      .ledger td:nth-child(2)::before {
+        content: var(--label-2) ": ";
+        font-family: 'Ubuntu Mono', monospace;
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+        display: block;
+      }
+      .ledger td:nth-child(3)::before {
+        content: var(--label-3) ": ";
+        font-family: 'Ubuntu Mono', monospace;
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+        display: block;
+      }
+    }
+
+    footer {
+      padding: 3rem 0 5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    /* Floating Proposal Switcher */
+    .switcher {
+      position: fixed;
+      inset-block-end: 1rem;
+      inset-inline-end: 1rem;
+      z-index: 50;
+      background: var(--ink);
+      color: var(--paper-warm);
+      padding: 0.45rem 0.6rem;
+      border-radius: 999px;
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      align-items: safe center;
+      gap: 0.3rem;
+      max-inline-size: calc(100dvw - 2rem);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+      border: 1px solid rgba(245,226,209,0.2);
+      font-family: 'Ubuntu Mono', monospace;
+      font-size: 0.74rem;
+    }
+
+    .switcher a {
+      color: rgba(245,226,209,0.82);
+      text-decoration: none;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      transition: all 0.15s;
+    }
+
+    .switcher a:hover { color: var(--white); background: rgba(255,255,255,0.1); }
+    .switcher a[aria-current="page"] {
+      background: var(--coral);
+      color: var(--white);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      .switcher a[aria-current="page"] {
+        border: 2px solid Highlight;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .hero, .articles-grid, .problem-spread { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead site-header">
+    <div class="wrap masthead-inner header-inner">
+      <a class="brand-link" href="../index.html">
+        <img src="../contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20(2).png" alt="Club MatEs" />
+        <span class="issue-meta">Vol. IV · Semestre 2026</span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <button class="menu-button" type="button" popovertarget="editorial-menu" popovertargetaction="toggle" aria-controls="editorial-menu">
+          Menú
+        </button>
+        <ul id="editorial-menu" class="site-menu" popover="auto">
+          <li><a href="#seminarios">Seminarios</a></li>
+          <li><a href="#problema">Problema</a></li>
+          <li><a href="#actividades">Grupos</a></li>
+          <li><a href="#unete" class="btn-editorial">Unirse al Club</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="kicker">Club Universitario de Matemáticas · Fundado por Estudiantes</span>
+        <h1>Donde las <em>demostraciones</em> cobran vida fuera del aula.</h1>
+        <p class="hero-lead">
+          Somos una comunidad abierta dedicada a explorar álgebra, topología, análisis y resolución
+          de problemas olímpicos mediante coloquios semanales, apuntes colaborativos y retos abiertos.
+        </p>
+        <div class="hero-actions">
+          <a href="#seminarios" class="btn-editorial">Explorar agenda semanal</a>
+          <a href="#problema" class="btn-outline">Ver Problema de la Semana</a>
+        </div>
+      </div>
+
+      <figure class="hero-figure">
+        <img src="../contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20(1).png" alt="Logo oficial Club MatEs con tortuga mascota" />
+        <figcaption class="hero-caption">
+          «Ex ungue leonem» — A paso constante pero seguro, como la tortuga de Zenón, recorremos la matemática pura y aplicada.
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="quote-band">
+      <blockquote>«Aus dem Paradies, das Cantor uns geschaffen, soll uns niemand vertreiben können.»</blockquote>
+      <cite>— David Hilbert (1926)</cite>
+    </div>
+
+    <section id="actividades" class="section">
+      <div class="section-head">
+        <h2>Áreas y Grupos de Estudio</h2>
+        <span class="section-num">SECCIÓN 01 / COMUNIDAD</span>
+      </div>
+      <div class="articles-grid">
+        <article class="article-col">
+          <span class="tag">Álgebra &amp; Teoría de Grupos</span>
+          <h3>Del Teorema de Lagrange a la Teoría de Galois</h3>
+          <p>
+            Lectura guiada de estructuras algebraicas, teoremas de isomorfía y ejercicios semanales
+            en pizarra abierta para estudiantes desde segundo semestre.
+          </p>
+          <span class="meta">Martes · 17:30 · Sala 304</span>
+        </article>
+
+        <article class="article-col">
+          <span class="tag">Topología &amp; Análisis</span>
+          <h3>Espacios Normales, Lema de Urysohn y Compleja</h3>
+          <p>
+            Exploramos intuición geométrica y rigor formal: desde continuidad en espacios topológicos
+            hasta integrales de contorno y el teorema de Cauchy.
+          </p>
+          <span class="meta">Jueves · 18:00 · Sala 210</span>
+        </article>
+
+        <article class="article-col">
+          <span class="tag">Entrenamiento Olímpico</span>
+          <h3>Taller de Resolución Creativa &amp; Putnam</h3>
+          <p>
+            Sesiones prácticas de combinatoria, teoría de números e invariantes. Preparación amistosa
+            para competencias interuniversitarias nacionales e internacionales.
+          </p>
+          <span class="meta">Viernes · 16:00 · Biblioteca Central</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="problema" class="section">
+      <div class="section-head">
+        <h2>Problema de la Semana &amp; Coloquios</h2>
+        <span class="section-num">SECCIÓN 02 / DESAFÍO #42</span>
+      </div>
+
+      <div class="problem-spread">
+        <div class="problem-box">
+          <span class="kicker">Reto Abierto · Nivel Intermedio</span>
+          <h3>Un subgrupo de índice primo mínimo</h3>
+          <p>
+            Sea <em>G</em> un grupo finito y <em>p</em> el menor número primo que divide al orden |<em>G</em>|.
+            Demuestre que todo subgrupo <em>H</em> ≤ <em>G</em> de índice [<em>G</em> : <em>H</em>] = <em>p</em> es necesariamente normal en <em>G</em>.
+          </p>
+          <div class="formula-block">
+            Si |G| = n, p = min{q primo : q | n} y [G : H] = p  ⇒  H ◁ G.
+          </div>
+          <details class="hint">
+            <summary>Mostrar pista del comité →</summary>
+            <p>
+              Considere la acción por multiplicación a la izquierda de G sobre el conjunto de clases laterales G/H.
+              Esto induce un homomorfismo φ: G → S_p. Aplique el Primer Teorema de Isomorfía: G/ker(φ) ≅ Im(φ) ≤ S_p.
+            </p>
+          </details>
+        </div>
+
+        <div id="seminarios" tabindex="0" role="region" aria-labelledby="seminarios-caption" class="table-wrapper">
+          <table class="ledger">
+            <caption id="seminarios-caption">Próximos seminarios y actividades del Club MatEs</caption>
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Charla / Actividad</th>
+                <th scope="col">Expositor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">14 MAY</th>
+                <td><strong>¿Por qué importa el Axioma de Elección?</strong><br />De conjuntos bien ordenados a Banach–Tarski.</td>
+                <td>Sofía Paredes</td>
+              </tr>
+              <tr>
+                <th scope="row">21 MAY</th>
+                <td><strong>Integrales de línea y Teorema de Green</strong><br />Visualización geométrica de flujos planos.</td>
+                <td>Mateo Rojas</td>
+              </tr>
+              <tr>
+                <th scope="row">28 MAY</th>
+                <td><strong>Noche de Juegos Matemáticos</strong><br />Hex, Nim, Set y torneos relámpago con café.</td>
+                <td>Comité MatEs</td>
+              </tr>
+              <tr>
+                <th scope="row">04 JUN</th>
+                <td><strong>Apología de un Matemático (Lectura)</strong><br />Debate sobre el ensayo clásico de G. H. Hardy.</td>
+                <td>Club Abierto</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="unete" class="section" style="border-bottom:none; padding-bottom: 1rem;">
+      <div class="section-head">
+        <h2>Participa en Club MatEs</h2>
+        <span class="section-num">Q.E.D.</span>
+      </div>
+      <p style="max-width:65ch; color:var(--ink-muted); margin-top:0;">
+        No necesitas ser de la carrera de Matemáticas para unirte: solo curiosidad, ganas de preguntar «¿por qué?»
+        y respeto por una buena demostración. Escríbenos o acércate a cualquiera de nuestras sesiones abiertas.
+      </p>
+      <div class="hero-actions" style="margin-top:1.5rem;">
+        <a href="mailto:contacto@clubmates.edu" class="btn-editorial">Escribir al comité</a>
+        <a href="#seminarios" class="btn-outline">Descargar apuntes LaTeX</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span><strong>Club MatEs</strong> · Propuesta 01 — Estilo <em>Editorial</em> (awesome-design-skills)</span>
+    <span>«Principio del Buen Orden · Ex ungue leonem»</span>
+  </footer>
+
+  <nav class="switcher" aria-label="Cambiar de propuesta">
+    <a href="../index.html">Índice</a>
+    <a href="01-editorial.html" aria-current="page">01 Editorial</a>
+    <a href="02-bento.html">02 Bento</a>
+    <a href="03-neobrutalism.html">03 Brutal</a>
+    <a href="04-swiss.html">04 Swiss</a>
+    <a href="05-glassmorphism.html">05 Glass</a>
+  </nav>
+  <script type="module" src="mwg-enhancements.js"></script>
+</body>
+</html>

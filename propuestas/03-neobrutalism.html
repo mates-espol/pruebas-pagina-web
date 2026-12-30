@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club MatEs — Propuesta 03: Neobrutalismo Estudiantil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #202632;
+      --coral: #F3456B;
+      --cream: #F5E2D1;
+      --paper: #FBF4EC;
+      --white: #FFFFFF;
+      --border: 3px solid #202632;
+      --shadow: 6px 6px 0 #202632;
+      --shadow-sm: 4px 4px 0 #202632;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      line-height: 1.5;
+      min-block-size: 100dvh;
+      overflow-x: clip;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: 2px;
+    }
+
+    /* Animated theorem marquee */
+    .marquee {
+      background: var(--navy);
+      color: var(--cream);
+      border-bottom: var(--border);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0.6rem 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      animation: scroll-x 28s linear infinite;
+    }
+
+    .marquee-track span {
+      margin: 0 1.4rem;
+    }
+
+    .marquee-track b { color: var(--coral); }
+
+    @keyframes scroll-x {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track { animation: none; }
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 5.5rem;
+    }
+
+    /* Navbar (modern-web-guidance: navbar) */
+    .nav-bar {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 0.8rem 1.2rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .nav-bar.is-measuring * { transition: none !important; }
+
+    .nav-bar .header-inner {
+      display: flex;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-bar .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-brand img {
+      display: block;
+      block-size: 40px;
+      inline-size: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+
+    .menu-button {
+      anchor-name: --menu-button;
+      background: var(--navy);
+      color: var(--cream);
+      border: var(--border);
+      box-shadow: 3px 3px 0 var(--coral);
+      padding: 0.45rem 0.9rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .site-menu {
+      list-style: none;
+      margin: 0;
+      padding: 0.9rem;
+      position: fixed;
+      inset: auto;
+      inset-block-start: 6.5rem;
+      inset-block-start: anchor(--menu-button bottom);
+      inset-inline-end: 1.25rem;
+      inline-size: min(80dvw, 17rem);
+      max-inline-size: calc(100dvw - 2rem);
+      max-block-size: calc(100dvh - 7rem);
+      overflow: auto;
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+    }
+
+    @supports not selector(:popover-open) {
+      .site-menu[popover]:not(.\:popover-open) { display: none; }
+    }
+
+    .nav-bar.is-wide .menu-button { display: none; }
+    .nav-bar.is-wide .site-menu {
+      position: static;
+      display: flex;
+      align-items: safe center;
+      gap: 1rem;
+      inline-size: auto;
+      max-inline-size: none;
+      max-block-size: none;
+      overflow: visible;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .site-menu a:not(.brutal-btn) {
+      text-decoration: none;
+      color: var(--navy);
+      padding: 0.35rem 0.65rem;
+    }
+
+    .site-menu a:not(.brutal-btn):hover { background: var(--cream); }
+
+    .brutal-btn {
+      display: inline-block;
+      background: var(--coral);
+      color: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 0.65rem 1.2rem;
+      font-weight: 900;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .brutal-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--navy);
+    }
+
+    .brutal-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--navy);
+    }
+
+    .brutal-btn.secondary {
+      background: var(--white);
+      color: var(--navy);
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 1.75rem;
+      align-items: stretch;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-main {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 2.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sticker {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--navy);
+      color: var(--cream);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0.35rem 0.75rem;
+      text-transform: uppercase;
+      transform: rotate(-1.5deg);
+      margin-bottom: 1.1rem;
+    }
+
+    .hero-main h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2rem, 1.1rem + 3vw, 3.6rem);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-main h1 mark {
+      background: var(--coral);
+      color: var(--white);
+      padding: 0 0.25rem;
+    }
+
+    .hero-main p {
+      font-size: 1.05rem;
+      font-weight: 500;
+      margin: 0 0 1.6rem;
+      max-width: 48ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    .hero-mascot {
+      background: var(--coral);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1rem;
+    }
+
+    .mascot-frame {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 1.25rem;
+      width: 100%;
+    }
+
+    .mascot-frame img {
+      inline-size: 100%;
+      max-inline-size: 240px;
+      block-size: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .hero-mascot p {
+      margin: 0;
+      color: var(--white);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    /* Cards Grid */
+    .section-title {
+      display: inline-block;
+      background: var(--navy);
+      color: var(--cream);
+      padding: 0.45rem 1rem;
+      font-size: 1.1rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 0 0 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .b-card {
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .b-card.dark {
+      background: var(--navy);
+      color: var(--cream);
+    }
+
+    .b-card .chip {
+      align-self: flex-start;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 800;
+      border: 2px solid currentColor;
+      padding: 0.2rem 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .b-card h3 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .b-card p {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    /* Problem Box */
+    .challenge-box {
+      background: var(--navy);
+      color: var(--cream);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .challenge-box h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .formula-tag {
+      background: var(--cream);
+      color: var(--navy);
+      border: var(--border);
+      box-shadow: 4px 4px 0 var(--coral);
+      padding: 1.1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    /* Switcher */
+    .switcher {
+      position: fixed;
+      inset-block-end: 1rem;
+      inset-inline-end: 1rem;
+      z-index: 50;
+      background: var(--white);
+      color: var(--navy);
+      padding: 0.4rem 0.55rem;
+      border: 3px solid var(--navy);
+      box-shadow: 4px 4px 0 var(--navy);
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      align-items: safe center;
+      gap: 0.25rem;
+      max-inline-size: calc(100dvw - 2rem);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .switcher a {
+      color: var(--navy);
+      text-decoration: none;
+      padding: 0.28rem 0.55rem;
+    }
+
+    .switcher a:hover { background: var(--cream); }
+    .switcher a[aria-current="page"] {
+      background: var(--coral);
+      color: var(--white);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      .switcher a[aria-current="page"] { border: 2px solid Highlight; }
+    }
+
+    @media (max-width: 860px) {
+      .hero, .cards, .challenge-box { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span><b>★</b> G/ker(φ) ≅ Im(φ)</span>
+      <span><b>★</b> Q.E.D.</span>
+      <span><b>★</b> ∮ f(z) dz = 0</span>
+      <span><b>★</b> TEOREMA DE LAGRANGE</span>
+      <span><b>★</b> EX UNGUE LEONEM</span>
+      <span><b>★</b> PRINCIPIO DEL BUEN ORDEN</span>
+      <span><b>★</b> G/ker(φ) ≅ Im(φ)</span>
+      <span><b>★</b> Q.E.D.</span>
+      <span><b>★</b> ∮ f(z) dz = 0</span>
+      <span><b>★</b> TEOREMA DE LAGRANGE</span>
+      <span><b>★</b> EX UNGUE LEONEM</span>
+      <span><b>★</b> PRINCIPIO DEL BUEN ORDEN</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header class="nav-bar site-header">
+      <div class="header-inner">
+        <a class="nav-brand" href="../index.html">
+          <img src="../contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20(2).png" alt="Club MatEs" />
+        </a>
+        <nav aria-label="Navegación principal">
+          <button class="menu-button" type="button" popovertarget="brutal-menu" popovertargetaction="toggle" aria-controls="brutal-menu">
+            Menú
+          </button>
+          <ul id="brutal-menu" class="site-menu" popover="auto">
+            <li><a href="#grupos">Grupos</a></li>
+            <li><a href="#reto">Reto #42</a></li>
+            <li><a href="#unete" class="brutal-btn">¡Sumarme!</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-main">
+        <div>
+          <span class="sticker">CLUB DE MATEMÁTICAS · EDICIÓN 2026</span>
+          <h1>Menos miedo a la <mark>pizarra</mark>, más teoremas juntos.</h1>
+          <p>
+            Talleres de olimpiada, coloquios estudiantiles, maratones de demostraciones y tardes de café
+            resolviendo problemas imposibles. Abierto a todas las carreras.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a href="#grupos" class="brutal-btn">Explorar talleres →</a>
+          <a href="#reto" class="brutal-btn secondary">Reto de la semana</a>
+        </div>
+      </div>
+
+      <aside class="hero-mascot">
+        <div class="mascot-frame">
+          <img src="../contenidos/Entrega%20de%20encargo%20-%20Club%20MatEs/Logo%20MatEs%20(1).png" alt="Logo Club MatEs con tortuga" />
+        </div>
+        <p>⚡ Tortuga oficial · Lento pero convergente</p>
+      </aside>
+    </section>
+
+    <section id="grupos">
+      <h2 class="section-title">01 / Qué hacemos cada semana</h2>
+      <div class="cards">
+        <article class="b-card">
+          <span class="chip">MARTES · 17:30</span>
+          <h3>Álgebra &amp; Teoremas de Isomorfía</h3>
+          <p>Rompemos grupos, anillos y cuerpos en pizarra colaborativa. Sin exámenes, solo intuición y demostración.</p>
+          <strong style="font-family:'JetBrains Mono',monospace; color:var(--coral);">SALA 304 →</strong>
+        </article>
+
+        <article class="b-card dark">
+          <span class="chip" style="color:var(--coral);">JUEVES · 18:00</span>
+          <h3>Coloquio MatEs + Café</h3>
+          <p>Charlas de 40 minutos dadas por estudiantes y profes invitados: desde Urysohn hasta paradojas de Cantor.</p>
+          <strong style="font-family:'JetBrains Mono',monospace; color:var(--cream);">AUDITORIO B →</strong>
+        </article>
+
+        <article class="b-card">
+          <span class="chip">VIERNES · 16:00</span>
+          <h3>Entrenamiento Putnam &amp; Juegos</h3>
+          <p>Combinatoria, invariantes, teoría de números y torneos rápidos de Hex y Set para cerrar la semana.</p>
+          <strong style="font-family:'JetBrains Mono',monospace; color:var(--coral);">BIBLIOTECA →</strong>
+        </article>
+      </div>
+    </section>
+
+    <section id="reto" class="challenge-box">
+      <div>
+        <span class="sticker" style="background:var(--coral); color:var(--white); transform:none;">RETO SEMANAL #42</span>
+        <h2>¿Puedes demostrarlo antes del viernes?</h2>
+        <p style="margin:0 0 1.2rem;">
+          Si <em>G</em> es un grupo finito y <em>H</em> es un subgrupo con índice 2, demuestra que <em>H</em> es normal en <em>G</em>
+          usando únicamente clases laterales izquierda y derecha (Teorema de Lagrange).
+        </p>
+        <a id="unete" href="mailto:contacto@clubmates.edu" class="brutal-btn">Enviar solución por correo</a>
+      </div>
+      <div class="formula-tag">
+        [G : H] = |G| / |H| = 2<br /><br />
+        ⇒ ∀ g ∈ G : gH = Hg<br />
+        ⇒ H ◁ G &nbsp; ■ Q.E.D.
+      </div>
+    </section>
+  </div>
+
+  <nav class="switcher" aria-label="Cambiar de propuesta">
+    <a href="../index.html">Índice</a>
+    <a href="01-editorial.html">01 Editorial</a>
+    <a href="02-bento.html">02 Bento</a>
+    <a href="03-neobrutalism.html" aria-current="page">03 Brutal</a>
+    <a href="04-swiss.html">04 Swiss</a>
+    <a href="05-glassmorphism.html">05 Glass</a>
+  </nav>
+  <script type="module" src="mwg-enhancements.js"></script>
+</body>
+</html>
